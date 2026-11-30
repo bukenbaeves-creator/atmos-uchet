@@ -76,6 +76,7 @@ export function Table<T extends { id: number }>({
   filters,
   onFilter,
   rowClassName,
+  emptyText,
 }: {
   columns: Column<T>[];
   rows: T[];
@@ -83,6 +84,9 @@ export function Table<T extends { id: number }>({
   filters?: Record<string, unknown>;
   onFilter?: (key: string, value: unknown) => void;
   rowClassName?: (row: T) => string;
+  // Текст для пустой выборки. Строка-заглушка заодно даёт таблице высоту, чтобы
+  // выпадающий фильтр столбца не обрезался областью прокрутки.
+  emptyText?: string;
 }) {
   const alignCls = (a?: 'right' | 'center') =>
     a === 'right' ? 'text-right tabular-nums' : a === 'center' ? 'text-center' : 'text-left';
@@ -157,6 +161,13 @@ export function Table<T extends { id: number }>({
           </tr>
         </thead>
         <tbody>
+          {rows.length === 0 && emptyText && (
+            <tr>
+              <td colSpan={columns.length} className="h-56 px-4 text-center align-middle text-sm text-slate-400">
+                {emptyText}
+              </td>
+            </tr>
+          )}
           {rows.map((row) => (
             <tr
               key={row.id}

@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiDelete, apiGet, apiPatch, apiPost, apiPut } from './client';
 
 export interface ListResponse<T> {
@@ -9,7 +9,9 @@ export interface ListResponse<T> {
 }
 
 // Список журнала с фильтрами
-export function useList<T>(entity: string, params: Record<string, unknown> = {}) {
+// keepPrevious: пока грузится выборка с новыми параметрами, отдавать прежние данные —
+// таблица не размонтируется, и открытый в её шапке фильтр (с календарём) не закрывается.
+export function useList<T>(entity: string, params: Record<string, unknown> = {}, opts: { keepPrevious?: boolean } = {}) {
   const qs = new URLSearchParams();
   for (const [k, v] of Object.entries(params)) {
     if (v !== undefined && v !== null && v !== '') qs.set(k, String(v));
@@ -18,6 +20,7 @@ export function useList<T>(entity: string, params: Record<string, unknown> = {})
   return useQuery({
     queryKey: [entity, params],
     queryFn: () => apiGet<ListResponse<T>>(`/${entity}${query ? `?${query}` : ''}`),
+    ...(opts.keepPrevious ? { placeholderData: keepPreviousData } : {}),
   });
 }
 

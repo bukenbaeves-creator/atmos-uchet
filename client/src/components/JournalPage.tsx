@@ -78,7 +78,7 @@ export function JournalPage<T extends JournalRecord>({
   const setParam = (k: string, v: unknown) => setParams((s) => ({ ...s, [k]: v, ...(k !== 'page' ? { page: 1 } : {}) }));
 
   const query = { ...params, ...(extraParams ?? {}) };
-  const { data, isLoading, isError } = useList<T>(entity, query);
+  const { data, isLoading, isError } = useList<T>(entity, query, { keepPrevious: true });
   const { create, update, remove, restore } = useCrudMutations(entity);
 
   const [modalOpen, setModalOpen] = useState(false);
@@ -148,11 +148,13 @@ export function JournalPage<T extends JournalRecord>({
         <Spinner />
       ) : isError ? (
         <EmptyState>Не удалось загрузить данные. Обновите страницу или войдите заново.</EmptyState>
-      ) : !data || data.items.length === 0 ? (
+      ) : !data ? (
         <EmptyState>Записей не найдено</EmptyState>
       ) : (
         <>
           {notice?.(data.items)}
+          {/* Таблица остаётся и при пустой выборке: в её шапке фильтры столбцов —
+              иначе фильтр, давший 0 записей, нельзя было бы ни дозаполнить, ни сбросить. */}
           <Table
             columns={[...columns, actionsColumn]}
             rows={data.items}
@@ -160,6 +162,7 @@ export function JournalPage<T extends JournalRecord>({
             filters={params}
             onFilter={setParam}
             rowClassName={rowClassName}
+            emptyText="Записей не найдено"
           />
           <Pagination
             page={data.page}
